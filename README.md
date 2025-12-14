@@ -42,13 +42,17 @@ The goal is to reduce email overload and help users quickly identify actionable 
 
 ## 📸 Screenshots
 
+### kestra workflow
+
+![Kestra Workflow](screenshots/01-kestra-workflow.png)
+
 ### Kestra Workflow topology
 
-![Kestra Workflow](screenshots/04-topology.png)
+![Kestra Workflow topology](screenshots/04-topology.png)
 
 ### Real-Time Gmail Trigger Running log
 
-![Gmail Trigger](screenshots/02-email-logs.png)
+![Gmail Trigger](screenshots/02-emails-logs.png)
 
 ---
 
@@ -62,28 +66,48 @@ The goal is to reduce email overload and help users quickly identify actionable 
   "priority": "normal",
   "summary": "This email suggests recommended professionals to follow on LinkedIn to improve the user's feed and networking opportunities."
 }
-
-##  🛠 Running the Workflow (High-Level)
-
-This project runs as a Kestra workflow.
-
-High-level steps:
-1. Run Kestra locally using Docker.
-2. Open the Kestra UI at `http://localhost:8080`.
-3. Configure required secrets (Gmail IMAP credentials and Gemini API key).
-4. Import the provided workflow YAML file.
-5. Enable the trigger and send a test email to observe the AI-generated summary.
-
-The demo video and screenshots show the workflow running successfully.
-
-
-## ✨ Future Improvements
-
-Store summaries in Google Sheets or a database
-
-Add a simple frontend dashboard
-
-Priority-based notifications
-
-Multi-email batch processing
 ```
+
+## ⚙️ Setup Instructions
+
+These steps are provided for reproducibility and transparency.  
+Judges are not required to run the project locally.
+
+---
+
+### 1️⃣ Prerequisites
+
+- Docker installed on your system
+- Gmail account with IMAP enabled
+- Google Gemini API key
+
+---
+
+### 2️⃣ Run Kestra Locally
+
+```bash
+docker run --pull=always --rm -it \
+ -p 8080:8080 \
+ --user=root \
+ -v /var/run/docker.sock:/var/run/docker.sock \
+ -v /tmp:/tmp \
+ kestra/kestra:latest server local
+
+```
+
+### 3️⃣ Configure Secrets in Kestra
+
+- Add the following secrets in Kestra UI:
+  GMAIL_USERNAME
+- GMAIL_PASSWORD (App password recommended)
+- GIMINI (Google Gemini API key)
+
+### 4️⃣ Import Workflow
+
+- Upload the provided Kestra YAML workflow
+- Enable the IMAP trigger
+
+### ▶️ Usage
+
+- This project helps organize emails based on priority and automatically converts long emails into short, meaningful summaries.
+- It allows users to quickly understand the context of an email without reading the entire content, saving time and effort.
