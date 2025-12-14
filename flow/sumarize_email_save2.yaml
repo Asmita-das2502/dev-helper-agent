@@ -1,0 +1,59 @@
+id: summarize_email_save2
+namespace: email2.team
+
+triggers:
+  - id: gmail_inbox_trigger2
+    type: io.kestra.plugin.notifications.mail.RealTimeTrigger
+    protocol: IMAP
+    host: imap.gmail.com
+    port: 993
+    username: hiralald327@gmail.com
+    password: "{{secret('APP_PASS')}}"
+    folder: INBOX
+    ssl: true
+
+tasks:
+  - id: ai_email_summary
+    type: io.kestra.plugin.ai.agent.AIAgent
+    provider:
+      type: io.kestra.plugin.ai.provider.GoogleGemini
+      apiKey: "{{ secret('GIMINI') }}"
+      modelName: gemini-2.5-flash
+
+    systemMessage: |
+      You are an AI email assistant.
+
+      Your task:
+      - Identify who sent the email.
+      - Generate a short and clear task title.
+      - Extract a due date if mentioned (otherwise null).
+      - Summarize the email body in 2–3 sentences.
+      priority rules(IMPORTANT):
+      - Default priority is normal
+      - set priority to "high" if it has
+      - Explicit urgency words(urgent,immediately,deadline)
+      - Clear time constrains, or account-related consequenses
+
+      Output ONLY valid JSON in the following format:
+      {
+        "from": "",
+        "title": "",
+        "due_date": "YYYY-MM-DD or null",
+        "priority": "normal",
+        "summary": ""
+      }
+
+      Do not include explanations, markdown, or extra text.
+
+    prompt: |
+      From: {{ trigger.from }}
+      Subject: {{ trigger.subject }}
+      Date: {{ trigger.date }}
+      Body: {{ trigger.body }}
+
+  - id: log_output
+    type: io.kestra.plugin.core.log.Log
+    message: |
+      📩 AI Email Summary Output
+      --------------------------
+      {{ outputs.ai_email_summary.textOutput }}
